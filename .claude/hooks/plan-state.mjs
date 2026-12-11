@@ -23,11 +23,13 @@ import { fileURLToPath } from 'node:url';
 
 import { readStdin } from './hook-stdin.mjs';
 import { deliveryStateForSession, renderDeliveryState } from './lib/delivery-state.mjs';
+import { loadRepos } from '../scripts/lib/repos.mjs';
 
 const MAX_NOTE_LINES = 30;
 
 const posven = resolve(process.env.CLAUDE_PROJECT_DIR || join(dirname(fileURLToPath(import.meta.url)), '..', '..'));
-const repos = ['posveapi', 'posvenapp', 'posven-ecommerce'];
+// Los repos de .claude/repos.json: un repo nuevo registrado ahí entra solo.
+const repos = Object.keys(loadRepos());
 const workspace = repos.some((r) => existsSync(join(posven, r)));
 const STALE_DAYS = 7;
 

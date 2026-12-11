@@ -39,6 +39,11 @@ caminos.
      `graphify affected` por cada símbolo o campo de contrato que el plan cambia o quita: cada
      llamador queda en el `Archivos` de alguna fase. Si el grafo parece rancio, dilo y pregunta
      antes de reconstruirlo; donde no alcanza, Grep dirigido.
+   - **Repo nuevo:** si la tarea crea un repo, su primera fase lo da de alta en
+     `.claude/repos.json` (nombre = carpeta en `posven/`, `base`, `marcador` que lo distinga de
+     los demás, `remoto` o null, `codigo`), si no está, y termina con el checkout principal en la
+     `base` (`git switch <base>`): `worktree.mjs` se niega a crear tareas desde otra rama. El plan
+     de una tarea que toca más de un repo vive en `posven/.claude/docs/plans/`.
    - Las **Vías**, la **Transición** y los **Arrastres** de la regla `.claude/rules/plan-cobertura.md` (léela a
      mano), buscadas por el efecto en el grafo y con Grep, no sólo por `affected`.
 2. **Cerrar las dudas antes de escribir.** Junta todo lo que el código y la spec no resuelven

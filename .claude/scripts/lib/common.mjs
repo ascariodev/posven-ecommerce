@@ -6,15 +6,18 @@ import { existsSync, readFileSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { detectRepo, loadRepos } from './repos.mjs';
+
 // Raíz: CLAUDE_PROJECT_DIR o dos niveles sobre scripts/. Si contiene los repos es el espacio de
-// trabajo (posven/); si no, un repo suelto, cuyo nombre sale de un archivo propio de cada repo
-// para que un worktree con otro nombre de carpeta se reconozca.
+// trabajo (posven/); si no, un repo suelto, cuyo nombre sale de su marcador en .claude/repos.json
+// para que un worktree con otro nombre de carpeta se reconozca. Los repos registrados que aún no
+// están clonados no cuentan en REPO_NAMES.
 export const POSVEN = resolve(process.env.CLAUDE_PROJECT_DIR || join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..'));
-export const REPOS = ['posveapi', 'posvenapp', 'posven-ecommerce'];
+export const REPO_INFO = loadRepos();
+export const REPOS = Object.keys(REPO_INFO);
 export const WORKSPACE = REPOS.some((r) => existsSync(join(POSVEN, r)));
-const MARKERS = [['posveapi', 'artisan'], ['posven-ecommerce', 'next.config.ts'], ['posvenapp', 'app.json']];
-const LOOSE_NAME = WORKSPACE ? null : (MARKERS.find(([, m]) => existsSync(join(POSVEN, m)))?.[0] ?? basename(POSVEN));
-export const REPO_NAMES = WORKSPACE ? REPOS : [LOOSE_NAME];
+const LOOSE_NAME = WORKSPACE ? null : (detectRepo(POSVEN, REPO_INFO) ?? basename(POSVEN));
+export const REPO_NAMES = WORKSPACE ? REPOS.filter((r) => existsSync(join(POSVEN, r))) : [LOOSE_NAME];
 
 export function repoDir(name) {
   if (name === '.claude') return join(POSVEN, '.claude');

@@ -7,13 +7,10 @@
 import { readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { REPO_NAMES, WORKSPACE, gitLs, repoDir } from './lib/common.mjs';
+import { REPO_INFO, REPO_NAMES, WORKSPACE, gitLs, repoDir } from './lib/common.mjs';
 
-const CODE = {
-  posveapi: ['app/**/*.php', 'resources/js/**/*.vue', 'resources/js/**/*.js'],
-  posvenapp: ['app/**/*.tsx', 'components/**/*.tsx', 'store/**/*.ts', 'utils/**/*.ts', 'database/**/*.ts', 'hooks/**/*.ts'],
-  'posven-ecommerce': ['app/**/*.ts', 'app/**/*.tsx', 'features/**/*.ts', 'features/**/*.tsx', 'lib/**/*.ts', 'components/**/*.tsx'],
-};
+// Globs del código propio: `codigo` de cada repo en .claude/repos.json.
+const CODE = Object.fromEntries(Object.entries(REPO_INFO).map(([name, info]) => [name, info.codigo ?? []]));
 const CONTEXT = ['CLAUDE.md', '.claude/rules/*.md', '.claude/skills/**/*.md', '.claude/agents/*.md'];
 
 const lines = (path) => readFileSync(path, 'utf8').split('\n').length;

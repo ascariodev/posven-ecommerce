@@ -132,7 +132,8 @@ function checkSizes(where, dir, files) {
 
 const PRUNE = process.argv.includes('--poda');
 const targets = process.argv.slice(2).filter((a) => a !== '--poda');
-const VALID = WORKSPACE ? [...REPOS, '.claude'] : REPO_NAMES;
+// Sólo los repos presentes: uno registrado en .claude/repos.json que aún no se clonó no se revisa.
+const VALID = WORKSPACE ? [...REPO_NAMES, '.claude'] : REPO_NAMES;
 const selected = targets.length ? targets : VALID;
 for (const name of selected) {
   if (!VALID.includes(name)) {

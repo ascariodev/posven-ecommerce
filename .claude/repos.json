@@ -1,0 +1,26 @@
+{
+  "posveapi": {
+    "base": "dev",
+    "marcador": { "archivo": "artisan" },
+    "remoto": "https://bitbucket.org/posve/posveapi.git",
+    "codigo": ["app/**/*.php", "resources/js/**/*.vue", "resources/js/**/*.js"]
+  },
+  "posvenapp": {
+    "base": "dev",
+    "marcador": { "archivo": "package.json", "nombre": "posvenapp" },
+    "remoto": "https://gitea.ascario.dev/ascario/posvenapp.git",
+    "codigo": ["app/**/*.tsx", "components/**/*.tsx", "store/**/*.ts", "utils/**/*.ts", "database/**/*.ts", "hooks/**/*.ts"]
+  },
+  "posven-ecommerce": {
+    "base": "main",
+    "marcador": { "archivo": "package.json", "nombre": "posven-ecommerce" },
+    "remoto": "https://gitea.ascario.dev/ascario/posven-ecommerce.git",
+    "codigo": ["app/**/*.ts", "app/**/*.tsx", "features/**/*.ts", "features/**/*.tsx", "lib/**/*.ts", "components/**/*.tsx"]
+  },
+  "posven-storefronts": {
+    "base": "dev",
+    "marcador": { "archivo": "package.json", "nombre": "posven-storefronts" },
+    "remoto": null,
+    "codigo": ["app/**/*.ts", "app/**/*.tsx", "features/**/*.ts", "features/**/*.tsx", "lib/**/*.ts", "components/**/*.tsx"]
+  }
+}

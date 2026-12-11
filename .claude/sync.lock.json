@@ -1,7 +1,7 @@
 {
   "repo": "posven-ecommerce",
   "fuente": {
-    "commit": "2cdf258ad35bdd68ef1aa1a719169acc32a59755",
+    "commit": "433465598e99c38cb9998775bd87727bd88beece",
     "conCambios": true
   },
   "archivos": {
@@ -20,20 +20,23 @@
     "hooks/hook-stdin.mjs": "c33f9a70c3af915eff11bbaad198f2df4bcd03763afea8d912cfa1d0b8a52390",
     "hooks/lib/delivery-state.mjs": "153e00b92dc4a265405899721bf61eb20e3b982050c95276a26e8fc93e9ed049",
     "hooks/lib/shell.mjs": "2c4cd1d805900aea7e8d78f73e40b58efddbc41656efad9c3aad98cb5da5eb17",
-    "hooks/plan-state.mjs": "e156549bdc8e4960a31efd4e2622b127c01fde4a0ca06379a24cf280c33ad649",
+    "hooks/plan-state.mjs": "00b35c3d6db348372d1d4d9ec433faa4f30a2bb5ecb9ebfac72e3d8bd410e1f0",
     "hooks/rules-on-bash-read.mjs": "1cbd862fa1fe566a07ee7e2007599e71ece4cb1b0ac2a01fccd329a832486454",
     "README.md": "f636fadfc00247b7ddc1d0cc79bc2573477885097f2fdf84db71439e3ffda6eb",
+    "repos.json": "e34a89815771e329c0011fd0d7dd1953bbb185ab3e2742795df41315d251a36d",
     "rules/docs-authoring.md": "0f28bd301883a1cdeef35b6fbca036a733bb32779b317bdb1c3e5cbe6232bf99",
     "rules/lessons-authoring.md": "98a3302b506c461bf2c61bfa7d94daed54855135ed381e8eee3e117c6f1d02c0",
     "rules/module-readme.md": "7db66ab818a3d8bdb81df8146d7d4ac8caf32f803403d9c7ec7d1f7f18dda8e4",
     "rules/plan-cobertura.md": "24ed63d43619c94d0a5137682ab448aaa686d3139bd71d1e7102de7ce6c3c939",
     "rules/plan-composition.md": "1914cfe8988d705f305ec5fc0b4e3a8c9ae96fef0a3201784b0f9e79d54166c0",
-    "scripts/census.mjs": "8d5611afe0af7f1bd7a11b9600f491b9691156db942a64c34cac4103e95be4c4",
-    "scripts/docs-check.mjs": "825d0a482a790e0344006de9ed53c7c9ceb26534d75509fca31e5f9cdf9f8402",
+    "scripts/census.mjs": "66f2df0434b789ca743fbde3818fb0b3b73a4c375c70be532bba19bd179bb9e0",
+    "scripts/docs-check.mjs": "551d688f2ec9eab561c0e9b46e15b7b4b59053b8bd2dd73b6d0e2beb211f6257",
     "scripts/generate-index.mjs": "29f634e9ca58e0039cba974c3dd543eca056fd8f55f6e6c74021e27eed4f4cd9",
-    "scripts/lib/common.mjs": "6014e24b0748b355ba510c510c65dd76f9970bc57b82c5363b278a16603a778d",
+    "scripts/lib/__tests__/repos.test.mjs": "f8dbfd3359e53c17cdb52da014516700eb90a9afb0246a3afc6a6895c7e3247d",
+    "scripts/lib/common.mjs": "1352fe1eeb3aa4ba84457a85022233b97d19efb752a6576c70ed00a9403f90b2",
+    "scripts/lib/repos.mjs": "4439b0844c252c0228c8fa45a9cd858db6cbafc7eb66d02b43206b81f76616fe",
     "scripts/setup.mjs": "e4516d8d674207fcc6dc146926a922b17108e6f33dcb7460d1a951e0c0b822c4",
-    "scripts/worktree.mjs": "fc5ba3cc4d0f8269fd2c17045e267a30312265389b2c524193de7ac169b1ac9e",
+    "scripts/worktree.mjs": "af5d519c6a2cd03e7ad1778eb61ea8c6d5f1bf2061b666601ea6915ff3c30332",
     "settings.json": "144e66d8d26b5f957a9deb30a2d257abcff36c371f98edb5973114a3943ca14c",
     "skills/aplicar-mejoras/SKILL.md": "5a3248df713ceea9d282c730cf0612bf6a03726412e6ba23ab3acabcc39143b7",
     "skills/cerrar-fase/SKILL.md": "c33e21fc38475c17bae9fd4dc6ab0ecfa5e9946d80e49fd6e2134d5d2e7787a4",
@@ -47,7 +50,7 @@
     "skills/ejecutar-plan/scripts/metricas-plan.mjs": "fdc45d8e48ea178a184ea6c86bcdd5ec3ee09c4bf90f3cd3a160922fb388a66a",
     "skills/ejecutar-plan/SKILL.md": "d6828a1aa25524784461bec618a6ac8f4f460e5f21507178e17f8e4452acb6b0",
     "skills/new-page/SKILL.md": "c3264eaf5f41fcf751b87b97c84eaa018cb59a3e06f230c5e5e3eb9fe2690327",
-    "skills/planificar/SKILL.md": "46f470b9e9b7ab6991c608826017922ab352f4e15116525ce49ef4039e8d49ba",
+    "skills/planificar/SKILL.md": "dab258334ea1360f94a45469b1828380e40228f3e213cdff2f56c2f9d8d56571",
     "skills/siguiente-fase/SKILL.md": "aec8e4ddee0a2f68f6d29caece6be6a893d149eed21aaf591d13b41b3a87b072",
     "skills/spec-lookup/SKILL.md": "bb801e5b550682e0785a0bdafb1c7132e9c3c6142b8db38ad9057d4e416064db"
   }

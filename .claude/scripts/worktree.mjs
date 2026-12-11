@@ -7,7 +7,7 @@
 // Regla en .claude/CLAUDE.comun.md §2.
 //
 // Uso: node <repo>/.claude/scripts/worktree.mjs <orden> ...
-//   crear <repo> <tarea> [--rama <rama>] [--desde <ref>] [--sin-hook]
+//   crear <repo> <tarea> [--rama <rama>] [--desde <ref>] [--sin-hook] [--base <rama>]
 //       Crea <padre>/.worktrees/<repo>/<tarea> (<padre>, la carpeta que contiene al checkout
 //       principal) en <rama> (por omisión feat/<tarea>; nueva desde <ref>, por omisión la rama del
 //       checkout principal, que es la base). Si el checkout principal tiene node_modules, lo enlaza
@@ -15,7 +15,7 @@
 //       enlace. Enlaza .husky/_ al del checkout principal cuando existe, para que el hook de
 //       commit corra en el árbol, y lo excluye en .git/info/exclude; con --sin-hook no lo enlaza
 //       (rama cuyo hook no puede correr en un árbol).
-//   merge <repo> <rama> [--no-verify]
+//   merge <repo> <rama> [--no-verify] [--base <rama>]
 //       Trae el remoto de la base y adelanta el checkout principal si quedó atrás; luego crea el
 //       worktree temporal desprendido <padre>/.worktrees/<repo>/merge-<tarea> en la base y hace
 //       merge --no-ff <rama>. Con conflictos se detiene: se resuelven y commitean en ese árbol.
@@ -33,12 +33,18 @@
 // Los árboles viven fuera del repo porque Claude Code carga el CLAUDE.md y las reglas de cada
 // carpeta que contiene al archivo leído. publicar y cerrar encuentran también uno que siga en
 // <repo>/.claude/worktrees/.
+// Base declarada: crear y merge se niegan si el checkout principal no está en la `base` del repo en
+// .claude/repos.json (un repo nuevo que quedó en main, un switch olvidado): la tarea saldría de esa
+// rama y el merge iría a ella, que puede ser la que despliega. Otra rama a propósito, sólo
+// nombrándola con --base <rama>. Un repo sin entrada en el registro sigue como antes.
 // <repo> es cualquier ruta dentro del repo o de uno de sus worktrees. Push, merge y --no-verify
 // sólo con pedido explícito del usuario. Nunca se cierra el worktree de otra sesión.
 
 import { execFileSync, spawnSync } from 'node:child_process';
 import { appendFileSync, existsSync, lstatSync, mkdirSync, readFileSync, unlinkSync, symlinkSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
+
+import { baseOf } from './lib/repos.mjs';
 
 const git = (dir, ...args) =>
   execFileSync('git', ['-C', dir, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
@@ -64,7 +70,7 @@ function parseArgs(argv) {
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
     if (!arg.startsWith('--')) positional.push(arg);
-    else if (['--rama', '--desde'].includes(arg)) flags[arg.slice(2)] = argv[++i];
+    else if (['--rama', '--desde', '--base'].includes(arg)) flags[arg.slice(2)] = argv[++i];
     else flags[arg.slice(2)] = true;
   }
   return { positional, flags };
@@ -157,7 +163,19 @@ function syncBase({ main, base }) {
   }
 }
 
+function checkBase(repo, flags) {
+  const name = basename(repo.main);
+  const expected = baseOf(name);
+  if (!expected || repo.base === expected || flags.base === repo.base) return;
+  fail(
+    `El checkout principal ${repo.main} está en ${repo.base}, pero la base de ${name} es ${expected} ` +
+      `(.claude/repos.json). Vuélvelo con: git -C "${repo.main}" switch ${expected}. ` +
+      `Para trabajar sobre ${repo.base} a propósito, repite con --base ${repo.base}.`,
+  );
+}
+
 function crear(repo, task, flags) {
+  checkBase(repo, flags);
   const name = taskName(task);
   const found = existingTree(repo.main, name);
   if (found) fail(`Ya existe ${found}: es de esta tarea o de otra sesión; no se toca.`);
@@ -174,6 +192,7 @@ function crear(repo, task, flags) {
 }
 
 function merge(repo, branch, flags) {
+  checkBase(repo, flags);
   if (!quiet(repo.main, 'rev-parse', '--verify', '--quiet', `refs/heads/${branch}`)) fail(`No existe la rama ${branch}.`);
   const task = mergeTask(branch);
   const found = existingTree(repo.main, task);

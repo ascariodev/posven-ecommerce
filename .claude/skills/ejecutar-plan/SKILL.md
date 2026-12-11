@@ -44,8 +44,9 @@ rutas absolutas.
    Grep dirigido, y lo escribes en su sección "Ajustes".
 2. **Implementar:** despacha `implementador-fase` con repo, árbol, rama y **la ruta del brief**,
    nunca su texto pegado: lo pegado queda en tu contexto el resto de la sesión. Una ronda de
-   corrección va igual: los pasos, al final del mismo archivo. Fase `[riesgo]`: `model: opus`; si
-   no, `model: sonnet`. Pasa siempre `model`. La
+   corrección va igual: los pasos, al final del mismo archivo. Fase `[opus]`: `model: opus`; si
+   no, `model: sonnet`, también en `[riesgo]` (regla `plan-composition`: `[riesgo]` endurece la
+   revisión, no elige el implementador). Pasa siempre `model`. La
    fase `[pantalla]` no se despacha: la corres tú en el navegador con su escenario (regla
    `plan-cobertura`), anotas en "Notas" lo que viste y un fallo se corrige como un
    `CAMBIOS NECESARIOS` sobre la fase que lo causó.

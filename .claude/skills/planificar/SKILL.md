@@ -58,7 +58,8 @@ caminos.
 4. Divide en fases según `.claude/rules/plan-composition.md` (léela a mano: crear el plan no
    la dispara). **Toda fase lleva su brief completo** según la regla, no sólo la primera: repo,
    archivos con ancla, pasos concretos, "Terminado cuando" con el comando del repo y commit
-   (conventional commit en español, sin atribución). Marca `[riesgo]` donde la regla lo indica y
+   (conventional commit en español, sin atribución). Marca `[riesgo]` y, sólo donde la regla lo pide, `[opus]` (con su motivo en
+   "Decisiones"), y
    agrega la fase `[pantalla]` si el plan cambia una pantalla.
 5. **Un plan por entregable** (regla `plan-composition`, «Dónde vive y cuánto mide»): sin tope
    de fases; pasadas ~8, en tramos con su hito. Sólo si aplica una de las razones de la regla,

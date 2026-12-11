@@ -1,7 +1,7 @@
 {
   "repo": "posven-ecommerce",
   "fuente": {
-    "commit": "433465598e99c38cb9998775bd87727bd88beece",
+    "commit": "cd02a042e5fe70b9b12d9e8d52ba48e7331e7d46",
     "conCambios": true
   },
   "archivos": {
@@ -28,7 +28,7 @@
     "rules/lessons-authoring.md": "98a3302b506c461bf2c61bfa7d94daed54855135ed381e8eee3e117c6f1d02c0",
     "rules/module-readme.md": "7db66ab818a3d8bdb81df8146d7d4ac8caf32f803403d9c7ec7d1f7f18dda8e4",
     "rules/plan-cobertura.md": "24ed63d43619c94d0a5137682ab448aaa686d3139bd71d1e7102de7ce6c3c939",
-    "rules/plan-composition.md": "1914cfe8988d705f305ec5fc0b4e3a8c9ae96fef0a3201784b0f9e79d54166c0",
+    "rules/plan-composition.md": "4bbf3277eaa74a5637f11608ef4935ba5e4163d50ba8eb21e3ec85e15ad4d8e1",
     "scripts/census.mjs": "66f2df0434b789ca743fbde3818fb0b3b73a4c375c70be532bba19bd179bb9e0",
     "scripts/docs-check.mjs": "551d688f2ec9eab561c0e9b46e15b7b4b59053b8bd2dd73b6d0e2beb211f6257",
     "scripts/generate-index.mjs": "29f634e9ca58e0039cba974c3dd543eca056fd8f55f6e6c74021e27eed4f4cd9",
@@ -48,9 +48,9 @@
     "skills/ejecutar-plan/scripts/__tests__/metricas-plan.test.mjs": "fd0e4dda6114a9af2d0d2b53d844ded2f2aacde3f2168a5b487b0fa20c1aa422",
     "skills/ejecutar-plan/scripts/brief-fase.mjs": "b6388d2e4c7ebb14a6d36cde02e023094499ef5c0f6a415aaa652e007e110526",
     "skills/ejecutar-plan/scripts/metricas-plan.mjs": "fdc45d8e48ea178a184ea6c86bcdd5ec3ee09c4bf90f3cd3a160922fb388a66a",
-    "skills/ejecutar-plan/SKILL.md": "d6828a1aa25524784461bec618a6ac8f4f460e5f21507178e17f8e4452acb6b0",
+    "skills/ejecutar-plan/SKILL.md": "141970683a2a8703836e62ade24713bac76d8de07bff8b709907cb86a41db461",
     "skills/new-page/SKILL.md": "c3264eaf5f41fcf751b87b97c84eaa018cb59a3e06f230c5e5e3eb9fe2690327",
-    "skills/planificar/SKILL.md": "dab258334ea1360f94a45469b1828380e40228f3e213cdff2f56c2f9d8d56571",
+    "skills/planificar/SKILL.md": "0dcad802ad4444422b71b207a2f5532a2d721350b7d3b0591962490f0465a5e6",
     "skills/siguiente-fase/SKILL.md": "aec8e4ddee0a2f68f6d29caece6be6a893d149eed21aaf591d13b41b3a87b072",
     "skills/spec-lookup/SKILL.md": "bb801e5b550682e0785a0bdafb1c7132e9c3c6142b8db38ad9057d4e416064db"
   }

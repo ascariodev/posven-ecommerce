@@ -60,7 +60,12 @@ comparte test o fixture, y un módulo con su README: si revisar la fase N pide e
 N+1, son una sola.
 
 `[riesgo]` en el título si toca integridad fiscal, multiempresa (`company_id`), el contrato
-API-TPV, migraciones, pagos o dinero real: esas fases se hacen más chicas y van con opus.
+API-TPV, migraciones, pagos o dinero real: esas fases se hacen más chicas, su revisión va con
+opus y no se cierran "no verificado localmente". `[riesgo]` no elige el modelo del implementador:
+con el brief completo, sonnet ejecuta. `[opus]` en el título, además, sólo donde ejecutar bien
+exige razonar más allá de los pasos: cálculo fiscal o de dinero con redondeos, concurrencia y
+locks, estado que cruza caminos (una tasa fijada, una reserva), o una migración de datos
+existentes. Es la excepción: si casi todas las fases la piden, el brief está incompleto.
 
 ## Dudas y planes nuevos durante la ejecución
 
@@ -94,7 +99,7 @@ Según su alcance:
   antes de la primera que la consume, y se ejecuta con su revisión. A plan nuevo `propuesto` va
   sólo lo que cambia el objetivo del plan.
 - **Sensible** (integridad fiscal, `company_id`, contrato API-TPV, migraciones, pagos): el default
-  más restrictivo o el comportamiento de la spec; la fase que lo lleva es `[riesgo]` (opus) y, si
+  más restrictivo o el comportamiento de la spec; la fase que lo lleva es `[riesgo]` (revisión con opus) y, si
   cambia lo que alguien recibe, la duda es `[comportamiento]`. Nunca cambia un contrato público ni
   el API-TPV que el plan no prevé: eso va a plan nuevo.
 

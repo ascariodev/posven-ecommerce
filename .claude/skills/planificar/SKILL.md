@@ -26,6 +26,16 @@ caminos.
      de los repos, o `cross-repo/graph.json` si la tarea cruza backend y TPV), con la skill
      `discovery` o un subagente `Explore` que lo consulte antes de grepear y devuelva sólo
      archivos, líneas y cómo encajan. Después, Read por rangos de lo que el grafo señaló.
+   - **El contexto de quien planifica es el recurso escaso.** Cada `Explore` lleva en su pedido
+     el tope del informe: hasta ~40 líneas, `archivo:línea` y una frase por pieza, sólo lo que
+     alguna fase va a tocar, consumir o citar; sin código pegado ni inventario de lo que no se
+     usa. Varias exploraciones van en paralelo, una por tema, no una que lo barra todo.
+   - Planes anteriores, sus `.dudas.md` y otras specs: nunca enteros. Grep de encabezados
+     (`^#`) y Read por rangos de lo que la tarea consume: "Decisiones", "Arrastres", "Vías
+     fuera", las M-n abiertas y el contrato que la tarea usa (rutas, payload, errores).
+   - Tras cada exploración o tanda de lecturas, lo hallado va a
+     `posven/.claude/docs/delivery/<tarea>/state.md` antes de seguir: es lo que `plan-state`
+     reinyecta si la sesión compacta antes de que exista el plan.
      `graphify affected` por cada símbolo o campo de contrato que el plan cambia o quita: cada
      llamador queda en el `Archivos` de alguna fase. Si el grafo parece rancio, dilo y pregunta
      antes de reconstruirlo; donde no alcanza, Grep dirigido.
@@ -45,9 +55,11 @@ caminos.
    archivos con ancla, pasos concretos, "Terminado cuando" con el comando del repo y commit
    (conventional commit en español, sin atribución). Marca `[riesgo]` donde la regla lo indica y
    agrega la fase `[pantalla]` si el plan cambia una pantalla.
-5. **Tamaño del plan:** si pasa del límite de la regla (líneas o fases), divídelo en planes
-   encadenados (`<tarea>-a`, `<tarea>-b`...), cada uno con su objetivo verificable y su línea
-   "Depende de". Se presentan juntos y se aprueban de una vez.
+5. **Un plan por entregable** (regla `plan-composition`, «Dónde vive y cuánto mide»): sin tope
+   de fases; pasadas ~8, en tramos con su hito. Sólo si aplica una de las razones de la regla,
+   divídelo en planes encadenados (`<tarea>-a`, `<tarea>-b`...), cada uno con su objetivo
+   verificable, su línea "Depende de" y la razón en "Decisiones". Se presentan juntos y se
+   aprueban de una vez.
 6. Revisa el plan contra la regla: brief completo en cada fase, sin verbos de análisis en los
    pasos, sin contradicciones entre fases ni con las Restricciones, cada llamador de `affected`
    cubierto, y "Decisiones" con todo lo resuelto en el paso 2. Después despacha el agente

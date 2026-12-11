@@ -35,15 +35,15 @@ Reporta en máximo 18 líneas:
 - **Veredicto:** LISTO / CAMBIOS NECESARIOS
 - **Cumple el brief:** sí/no. Lo que falta o lo que se hizo fuera del brief.
 - **Dudas:** por cada duda resuelta del implementador, "confirmada" o el problema que causa (va
-  también en Problemas); y las que el diff destapa, con la opción recomendada, para que el
-  coordinador las anote en `<tarea>.dudas.md`, con `[comportamiento]` delante cuando corresponde
-  según la regla `plan-composition`. O "ninguna".
+  también en Problemas); y las que el diff destapa, con la opción que da la regla
+  `plan-composition` («Dudas…», reglas 1 a 5), marcadas `[comportamiento]` cuando corresponde, para
+  que el coordinador las registre. O "ninguna".
 - **Problemas** (solo reales, con `archivo:línea` y qué cambiar, para que el coordinador lo pase
   como paso concreto): bugs, casos borde sin cubrir, violaciones de convenciones, secretos o
   datos sensibles en el diff.
 - **Sugerencias menores:** como máximo 3, o "ninguna". Sólo defectos que pueden ocurrir hoy,
-  cada uno en una línea con su escenario, su repo y los archivos que tocaría, para que quien
-  coordina lo registre como `M-<n>`. Tests, documentación, estilo y defensas para casos hoy
+  cada uno en una línea con su escenario, su repo, los archivos que tocaría y `diff` si está en
+  código que cambió la rama (va al residuo del plan) o `previo` si no (va a `M-<n>`). Tests, documentación, estilo y defensas para casos hoy
   inalcanzables no se sugieren.
 
 No repitas el diff ni el plan. Si no encuentras problemas, dilo en una línea.

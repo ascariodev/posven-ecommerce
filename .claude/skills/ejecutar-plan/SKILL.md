@@ -19,7 +19,8 @@ continua: las dudas y los arreglos que piden plan se resuelven según la regla `
 rutas absolutas.
 
 ## Antes de empezar
-1. Lee el plan una vez (Contexto mínimo, Decisiones, fases) y `docs/conventions/lessons.md`
+1. Lee del plan el Contexto mínimo, las Decisiones y los títulos (`grep -n '^##' <plan>`), no
+   el plan entero: cada fase la lees en su brief (paso 1 del bucle). Y `docs/conventions/lessons.md`
    de cada repo que toca.
 2. Por cada repo del plan, el árbol es su worktree de la tarea (si no existe, `crear` del script
    de `.claude/CLAUDE.comun.md` §2), nunca el checkout principal: `git -C <árbol> rev-parse
@@ -34,18 +35,22 @@ rutas absolutas.
 4. Anuncia en 2–3 líneas cuántas fases pendientes hay y el orden.
 
 ## Bucle: por cada fase pendiente (`### [ ]`), en orden
-1. **Preparar el brief:** comprueba que la fase cumple el brief de la regla `plan-composition`
-   contra lo que dejaron las fases anteriores (diff y "Decisiones"): un ancla que se movió, una
-   firma que quedó distinta o un archivo que falta lo resuelves tú con el diff, el grafo
-   (`<padre>/.graphify-workspace/`, no se actualiza entre fases; skill `discovery`) o un Grep
-   dirigido, y lo pasas como "Ajustes".
-2. **Implementar:** despacha `implementador-fase` con repo, árbol, rama y, pegados en el prompt,
-   el texto de la fase, las Restricciones del Contexto mínimo, las Decisiones que la tocan y los
-   Ajustes. Fase `[riesgo]`: `model: opus`; si no, `model: sonnet`. Pasa siempre `model`. La
+1. **Preparar el brief:** `node ${CLAUDE_SKILL_DIR}/scripts/brief-fase.mjs <plan> <N>` escribe
+   el brief de la fase en un archivo (Contexto mínimo, la fase, las Decisiones que la nombran y
+   las generales) e imprime su ruta; léelo y comprueba que cumple el brief de la regla
+   `plan-composition` contra lo que dejaron las fases anteriores (diff y "Decisiones"): un ancla
+   que se movió, una firma que quedó distinta o un archivo que falta lo resuelves tú con el diff,
+   el grafo (`<padre>/.graphify-workspace/`, no se actualiza entre fases; skill `discovery`) o un
+   Grep dirigido, y lo escribes en su sección "Ajustes".
+2. **Implementar:** despacha `implementador-fase` con repo, árbol, rama y **la ruta del brief**,
+   nunca su texto pegado: lo pegado queda en tu contexto el resto de la sesión. Una ronda de
+   corrección va igual: los pasos, al final del mismo archivo. Fase `[riesgo]`: `model: opus`; si
+   no, `model: sonnet`. Pasa siempre `model`. La
    fase `[pantalla]` no se despacha: la corres tú en el navegador con su escenario (regla
    `plan-cobertura`), anotas en "Notas" lo que viste y un fallo se corrige como un
    `CAMBIOS NECESARIOS` sobre la fase que lo causó.
-   - `HECHO`: sigue al paso 3. Sus "Dudas resueltas" van a `<tarea>.dudas.md`.
+   - `HECHO`: sigue al paso 3. Sus "Dudas resueltas" van a "Decisiones" o, las `[comportamiento]`,
+     a `<tarea>.dudas.md` (regla `plan-composition`).
    - `BLOQUEADO`: analiza tú el motivo y vuelve a despachar con el brief corregido. Si lo que
      falta cambia el alcance, la parte nueva va a un plan `propuesto` y la fase sigue con lo
      suyo.
@@ -54,7 +59,8 @@ rutas absolutas.
 4. **Revisar:** despacha `revisor-fase` con la ruta del plan, la fase, el árbol y las "Dudas
    resueltas" del implementador, con `model: opus` sea cual sea el del implementador. Si la fase condensa
    documentación, despacha además `doc-verifier`.
-   - `LISTO`: sigue al paso 5. Las dudas que marque van a `<tarea>.dudas.md`.
+   - `LISTO`: sigue al paso 5. Sus dudas van a "Decisiones" o, las `[comportamiento]`, a
+     `<tarea>.dudas.md`.
    - `CAMBIOS NECESARIOS`: convierte cada problema en un paso concreto (archivo, ancla, qué
      cambiar) y despacha `implementador-fase` con eso. Hasta 2 rondas; una tercera, con opus.
      Una corrección de pocas líneas en un archivo la compruebas tú con `git -C <árbol> diff --
@@ -62,9 +68,10 @@ rutas absolutas.
 5. **Cerrar**, siguiendo `cerrar-fase` salvo la revisión: fase `[x]`, línea de Estado,
    "Decisiones" (incluidas las firmas distintas del plan), "Notas para la próxima sesión", lección
    si hubo retrabajo, y **un commit por fase** con el `Commit:` de la fase, archivos por ruta,
-   sin atribución y sin push. Antes, registra en `## Mejoras propuestas` las "Sugerencias menores"
-   del revisor que pasan el filtro de la regla `plan-composition`, clasificadas con los criterios
-   de `aplicar-mejoras`. No las implementes.
+   sin atribución y sin push. Antes, las "Sugerencias menores" del revisor: sobre código del diff
+   de la rama, a `## Pendientes del cierre` (regla `plan-composition`, «Residuo»); sobre código que
+   el plan no tocó y que pasan el filtro, a `## Mejoras propuestas`, clasificadas con los criterios
+   de `aplicar-mejoras`. No implementes ninguna aquí.
 6. Informa en **una línea** (`Fase N/M lista: <nombre> (<sha7>)`) y sigue sin esperar.
 
 ## Cuándo parar (y sólo entonces)
@@ -79,12 +86,30 @@ rutas absolutas.
 Al parar: deja el plan y `<tarea>.dudas.md` al día, explica en máximo 5 líneas qué pasó y qué
 necesitas, y espera. Cuando responda, retoma desde la fase pendiente.
 
+**El tamaño no es motivo para parar.** Sin tope de fases por sesión: si el contexto se llena, se
+compacta y sigue. Como cada fase cierra con el plan al día (fase `[x]`, Estado, "Notas para la
+próxima sesión"), tras compactar retomas con lo que reinyecta el hook `plan-state` y el brief de
+la fase pendiente. Al cerrar un tramo, una línea: `Tramo N listo: <objetivo> (suite en verde)`.
+
 ## Al terminar el plan
+Si `## Pendientes del cierre` tiene ítems, antes agrega `### [ ] Fase R — Residuo del plan` (regla
+`plan-composition`, «Residuo») con un paso concreto por ítem y córrela por el bucle; después borra
+la sección. Luego:
+
+1. **Revisión final de la rama:** despacha `revisor-rama` (`model: opus`) con la ruta del plan y,
+   por repo, árbol, rama y base. Con `CAMBIOS NECESARIOS`, agrega `### [ ] Fase R<n> — Hallazgos
+   de la revisión final` con un paso concreto por hallazgo, córrela por el bucle y vuelve a
+   despacharlo; máximo 2 rondas, y si sigue con hallazgos, para («Cuándo parar»). Sus dudas siguen
+   la regla `plan-composition`.
+2. **Métricas:** `node ${CLAUDE_SKILL_DIR}/scripts/metricas-plan.mjs <plan>` y pega su bloque
+   `## Métricas` al final del plan, antes de moverlo.
+3. Cierre:
 Estado `terminado` (o `terminado · pantalla pendiente`, regla `plan-cobertura`), plan y
 `<tarea>.dudas.md` a `terminados/` de su carpeta, poda de lecciones
 ya promovidas, commit, y resumen en máximo 8 líneas: fases, commits, decisiones relevantes,
-lecciones nuevas y pasos de deploy en orden. Después presenta `<tarea>.dudas.md`: primero las
-`[comportamiento]`, cada duda con la opción tomada, y los planes `propuesto` que se escribieron. Si hay mejoras pendientes, una
+lecciones nuevas y pasos de deploy en orden. Después presenta `<tarea>.dudas.md` (las
+`[comportamiento]`, cada una con la opción tomada), las fases que se agregaron (`Nb`, residuo) y
+los planes `propuesto` que se escribieron. Si hay mejoras pendientes, una
 tabla corta (id, mejora, repo, complejidad, modelo) y que se aplican con `/aplicar-mejoras
 <tarea>`. Cierra proponiendo en una línea, en este orden, el merge de cada repo con el script
 (`merge`, `publicar` y `cerrar`, `.claude/CLAUDE.comun.md` §2) y actualizar el grafo de cada repo

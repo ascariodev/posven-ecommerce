@@ -5,6 +5,10 @@
 // Busca las palabras de escritura en el comando entero y no sólo en el segmento de psql, porque un
 // heredoc deja el SQL en otras líneas: un falso positivo sólo cuesta una pregunta.
 // Un SQL que llega desde archivo (-f, \i, <, .read) no se puede leer aquí y siempre pregunta.
+// Excepción: el cuerpo de un heredoc que sólo se escribe en un archivo o lo procesa un intérprete
+// (`cat > nota.md <<EOF`, `python3 - <<EOF` que edita un plan) es texto, no un comando: se ignora,
+// salvo que el intérprete lance procesos (subprocess, os.system, child_process…). El de psql, sh,
+// bash, docker, ssh o php se sigue leyendo entero.
 // Nunca bloquea: pregunta o calla. Cualquier fallo propio sale con 0 y sin salida.
 //
 // Uso: node .claude/hooks/db-write-guard.mjs < carga.json
@@ -29,8 +33,38 @@ const QUOTED = /"(?:\\.|[^"\\])*"|'[^']*'/g;
 const SQL_WRITE = /\b(?:insert|update|delete|drop|truncate|alter|create|grant|revoke|copy|merge|call|vacuum|reindex|cluster|refresh|into|upsert)\b|\bcomment\s+on\b|\bdo\s+\$/i;
 const PHP_WRITE = /->\s*(?:save|forceDelete|increment|decrement|attach|detach|sync|syncWithoutDetaching|push|restore|updateOrCreate|firstOrCreate|updateQuietly|saveQuietly|fill|forceFill|forceCreate|destroy|touch|saveMany|createMany|updateExistingPivot|toggle|associate|dissociate)\s*\(|::\s*(?:destroy|forceCreate)\s*\(|\b(?:DB::(?:statement|unprepared)|Artisan::call|Schema::|dispatch(?:Sync)?)\b/i;
 
-export function reasonToAsk(command) {
-  if (typeof command !== 'string' || !DB_COMMAND.test(command)) return null;
+const HEREDOC = /<<-?\s*(['"]?)([A-Za-z_][\w-]*)\1/;
+// Comandos cuyo heredoc es texto: se escribe en un archivo o lo procesa un intérprete.
+const INERT_OPENER = /^\s*(?:[A-Za-z_]\w*=\S*\s+)*(?:cat|tee|python3?|node|ruby|perl|git|sed|awk|wc|grep)\b/;
+const RUNS_PROCESSES = /\bsubprocess\b|\bos\.(?:system|popen|exec\w*)\b|child_process|\bexecSync\b|\bspawn(?:Sync)?\b|\bsystem\s*\(|\bexec\s*\(|\bqx\b|%x\{/;
+const EXECUTES = /\b(?:psql|sqlite3|bash|sh|zsh|dash|eval|ssh|docker|kubectl|xargs|php|artisan)\b/;
+
+// El comando sin los cuerpos de heredoc que son texto.
+export function withoutInertHeredocs(command) {
+  const lines = command.split('\n');
+  const out = [];
+  for (let i = 0; i < lines.length; i++) {
+    out.push(lines[i]);
+    const m = HEREDOC.exec(lines[i]);
+    if (!m) continue;
+    const dashed = /<<-/.test(lines[i]);
+    let end = i + 1;
+    while (end < lines.length && (dashed ? lines[end].trim() : lines[end]) !== m[2]) end++;
+    const body = lines.slice(i + 1, end).join('\n');
+    const opener = lines[i].slice(0, m.index);
+    const inert = INERT_OPENER.test(opener) && !EXECUTES.test(lines[i]) && !RUNS_PROCESSES.test(body);
+    if (inert) {
+      if (end < lines.length) out.push(lines[end]);
+      i = end;
+    }
+  }
+  return out.join('\n');
+}
+
+export function reasonToAsk(raw) {
+  if (typeof raw !== 'string') return null;
+  const command = withoutInertHeredocs(raw);
+  if (!DB_COMMAND.test(command)) return null;
   for (const [pattern, reason] of ALWAYS_ASK) if (pattern.test(command)) return reason;
   if (FILE_REDIRECT.test(command.replace(QUOTED, '""'))) return 'ejecuta SQL desde archivo';
   if (SQL_WRITE.test(command) || PHP_WRITE.test(command)) return 'puede escribir o borrar datos';
@@ -69,6 +103,13 @@ function selfTest() {
   check('migrate a secas no es de este hook', reasonToAsk('docker compose exec app php artisan migrate --force') === null);
   check('un grep sin base de datos calla', reasonToAsk('grep -rn "delete" app/') === null);
   check('sqlite3 .import pregunta', reasonToAsk('sqlite3 a.db ".import x.csv t"') !== null);
+  check('python que edita un plan con «artisan db:seed» en el texto calla', reasonToAsk(`F=plan.md; python3 - "$F" <<'EOF'\nimport sys\ns=s.replace("x","deploy con \`php artisan db:seed --class=S\`")\nEOF\ngit -C /w add plan.md`) === null);
+  check('cat > nota con db:wipe en el texto calla', reasonToAsk(`cat > nota.md <<'EOF'\nantes: php artisan db:wipe\nEOF`) === null);
+  check('bash con heredoc que corre db:seed pregunta', reasonToAsk(`bash <<'EOF'\nphp artisan db:seed\nEOF`) !== null);
+  check('perl con qx de db:wipe pregunta', reasonToAsk(`perl <<'EOF'\nqx(php artisan db:wipe);\nEOF`) !== null);
+  check('python que lanza db:wipe pregunta', reasonToAsk(`python3 - <<'EOF'\nimport subprocess\nsubprocess.run("php artisan db:wipe", shell=True)\nEOF`) !== null);
+  check('cat | psql con DELETE pregunta', reasonToAsk(`cat <<'SQL' | docker exec -i pg psql -U postgres\nDELETE FROM t;\nSQL`) !== null);
+  check('heredoc de texto y luego db:seed real pregunta', reasonToAsk(`cat > n.md <<'EOF'\nhola\nEOF\ndocker compose exec app php artisan db:seed`) !== null);
   console.log(`self-test: ${failures.length} fallas.`);
   process.exit(failures.length ? 1 : 0);
 }

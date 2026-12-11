@@ -12,9 +12,23 @@ Copia única del criterio para `planificar`, la ejecución y los agentes de fase
 
 `<repo>/docs/plans/<tarea>.md`; si cruza repos, `posven/.claude/docs/plans/<tarea>.md` (si no
 existe, un plan por repo). Se crea desde `.claude/docs/plans/_plantilla.md`; cerrado, va con su
-`<tarea>.dudas.md` a `terminados/`. Tope: ~250 líneas y 8 fases (objetivo ~200), Contexto
-mínimo hasta ~30 líneas y cada fase ~15-25. Lo que pasa se divide en planes encadenados con su
-línea "Depende de", porque quien coordina relee el plan entero.
+`<tarea>.dudas.md` a `terminados/`. Contexto mínimo hasta ~30 líneas y cada fase ~15-25.
+
+**Un plan por entregable** (lo que se integra junto: la rama de la tarea en cada repo), sin tope
+de fases: quien coordina no relee el plan entero, despacha cada fase con su brief en un archivo
+(`ejecutar-plan`) y, tras compactar, retoma desde el Estado y las Notas que reinyecta el hook
+`plan-state`. Pasadas ~8 fases, se agrupan en **tramos** (`## Tramo N — <objetivo>`, dentro de
+`## Fases`) que cierran con un hito verificable: la suite del repo en verde. Se divide en planes
+encadenados (`Depende de`) sólo por una de estas razones, anotada en "Decisiones":
+
+1. **Integración o despliegue aislado:** la parte se integra o se despliega sola y aporta por sí
+   misma, o debe poder revertirse sola.
+2. **Compuerta externa:** una parte espera algo fuera del plan (visto bueno del contador, una
+   prueba en hardware) y el resto no.
+3. **Decisión sin cerrar:** una parte depende de algo que el usuario no ha decidido.
+4. **Revisión del PR:** el usuario pide PR más chicos para revisarlos.
+
+Si para entender o revisar una parte hace falta la otra, no se divide.
 
 Estado: nace `propuesto`; pasa a `en curso · Fase actual: 1` cuando el usuario lo aprueba o pide
 ejecutarlo, y a `terminado` al cerrarlo, o a `terminado · pantalla pendiente` si su fase
@@ -50,21 +64,55 @@ API-TPV, migraciones, pagos o dinero real: esas fases se hacen más chicas y van
 
 ## Dudas y planes nuevos durante la ejecución
 
-La ejecución no se detiene por una duda: se toma la opción recomendada (la que respeta el plan,
-las Restricciones y el contrato vigente y es más fácil de revertir; nunca cambia un contrato
-público ni el API-TPV que el plan no prevé, eso va a plan nuevo) y se anota en
-`<tarea>.dudas.md` junto al plan (`- Fase N: <duda> → <opción> (alternativa: <otra>)`), que se
-presenta al usuario al terminar. Lleva `[comportamiento]` tras `Fase N:` la duda cuya opción
-cambia lo que ve o recibe un usuario, el TPV u otro consumidor (mensaje, código HTTP, dato,
-campo), deja una vía o un caso sin cubrir o acepta un riesgo (pérdida, duplicado, ventana de
-fallo); firmas, nombres internos y forma de los tests van sin marca. Las `[comportamiento]` se
-presentan primero y el merge espera el sí del usuario sobre ellas. Un arreglo que no cabe en la fase ni en una mejora se escribe
-como plan nuevo con Estado `propuesto` y el contexto ya reunido, se anota ahí y la ejecución
-sigue; ese plan se ejecuta cuando el usuario lo pida.
+La ejecución no se detiene por una duda: se decide con la primera regla que responde, en este
+orden, y se registra.
+
+1. **Lo que fijan el plan o la spec** se aplica.
+2. **Un desajuste:** si es descriptivo (un documento o un ancla que no coincide), gana el código y
+   el documento se corrige en la misma fase; si es normativo (una regla, una lección, el contrato
+   vigente), gana la regla y el código es el defecto.
+3. **Lo que nadie decidió:** el default de la spec y, sin default, la opción más conservadora: la
+   que menos datos expone, la que menos concede y la más barata de revertir.
+4. **El patrón del módulo vecino** que ya hace lo mismo, y las `.claude/rules/` de su ruta.
+5. **Un empate:** lo más simple y reversible.
+
+Una `.claude/rules/`, la integridad fiscal o `company_id` nunca son opciones: obligan.
+
+Dónde queda:
+- **Sin marca** (firmas, nombres internos, forma de los tests, lo que nadie ve fuera del código):
+  en "Decisiones" del plan, `- Fase N: <duda> → <opción> (regla <n>)`. No se le presenta al usuario.
+- **`[comportamiento]`**: la opción cambia lo que ve o recibe un usuario, el TPV u otro consumidor
+  (mensaje, código HTTP, dato, campo), deja una vía o un caso sin cubrir o acepta un riesgo
+  (pérdida, duplicado, ventana de fallo). Va a `<tarea>.dudas.md` junto al plan
+  (`- Fase N: [comportamiento] <duda> → <opción> (alternativa: <otra>)`), se presenta al terminar
+  y el merge espera el sí del usuario sobre ella.
+
+Según su alcance:
+- **Local** (dentro de los archivos de la fase): se decide y se anota.
+- **Estructural** (falta una pieza que el objetivo del plan necesita, o una fase no cabe en su
+  despacho): se inserta `### [ ] Fase Nb` con su brief completo, tras la fase cuya salida falta y
+  antes de la primera que la consume, y se ejecuta con su revisión. A plan nuevo `propuesto` va
+  sólo lo que cambia el objetivo del plan.
+- **Sensible** (integridad fiscal, `company_id`, contrato API-TPV, migraciones, pagos): el default
+  más restrictivo o el comportamiento de la spec; la fase que lo lleva es `[riesgo]` (opus) y, si
+  cambia lo que alguien recibe, la duda es `[comportamiento]`. Nunca cambia un contrato público ni
+  el API-TPV que el plan no prevé: eso va a plan nuevo.
+
+## Residuo: lo que deja la ejecución se cierra en el plan
+
+Un defecto en código que el plan escribió o cambió (está en el diff de su rama) no va a mejoras:
+se arregla antes de cerrar. Un problema de la revisión va al ciclo de la fase; una sugerencia
+menor del revisor sobre ese código, o un pendiente que la fase no alcanzó, se anota en
+`## Pendientes del cierre` del plan (`- Fase N: <defecto> (<archivo>)`) y, terminadas las fases,
+se agrega `### [ ] Fase R — Residuo del plan` con un paso concreto por ítem, que se implementa,
+verifica y revisa como cualquier fase; después la sección se borra. Nunca un `TODO`, un
+comentario de "pendiente" ni una mejora en lugar del trabajo que la fase posee. Queda sin
+arreglar sólo lo que la revisión no confirma como defecto, en "Decisiones" con el motivo.
 
 ## Mejoras propuestas
 
-Lo que surge y no se implementa va a `## Mejoras propuestas` como `- [ ] M-<n>` clasificada,
+Lo que surge sobre código que el plan no tocó (fuera del diff de su rama) y no se implementa va
+a `## Mejoras propuestas` como `- [ ] M-<n>` clasificada,
 nunca como fase, sólo si es un defecto que puede ocurrir hoy, con su escenario (entrada o estado
 y resultado erróneo). Un test, un documento o un ajuste de una línea va en el mismo commit o se
 descarta; lo defensivo, lo inalcanzable, el estilo y la optimización sin medición se descartan,

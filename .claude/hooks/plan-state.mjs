@@ -12,12 +12,17 @@
 // compactar, en medio de una tarea que puede no ser de ningún plan.
 // De `terminados/` lista los de Estado "pantalla pendiente" (regla plan-cobertura); con copias en
 // varios árboles vale la del checkout principal.
+// Al compactar o retomar imprime además el `docs/delivery/<tarea>/state.md` en que trabajaba la
+// sesión (lib/delivery-state.mjs): mientras se planifica aún no hay plan «en curso».
 // Sale siempre con 0: un fallo aquí nunca bloquea la sesión.
 
 import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { basename, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+
+import { readStdin } from './hook-stdin.mjs';
+import { deliveryStateForSession, renderDeliveryState } from './lib/delivery-state.mjs';
 
 const MAX_NOTE_LINES = 30;
 
@@ -140,6 +145,18 @@ try {
   }
   if (screenPending.length) {
     out.push(`[plan-state] Terminados con la fase [pantalla] sin correr: ${screenPending.map(shown).join(', ')}.`);
+  }
+  let payload = null;
+  try {
+    payload = JSON.parse(await readStdin());
+  } catch {
+    // Sin carga del harness: sólo los planes.
+  }
+  try {
+    const delivery = deliveryStateForSession(payload);
+    if (delivery) out.push(renderDeliveryState(delivery, workspace ? `posven/${shown(delivery)}` : shown(delivery)));
+  } catch {
+    // Un state.md ilegible no impide reinyectar los planes.
   }
   if (out.length) process.stdout.write(out.join('\n') + '\n');
 } catch {
